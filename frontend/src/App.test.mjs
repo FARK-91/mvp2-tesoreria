@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { renderMovementsTable, resolveRoute, submitLogin } from "./App.js";
+import {
+  renderFiscalDocumentsTable,
+  renderMovementsTable,
+  resolveRoute,
+  submitLogin,
+} from "./App.js";
 
 test("usuario sin sesión que intenta abrir la Mesa de Conciliación es redirigido a inicio de sesión", () => {
   const result = resolveRoute({ path: "/mesa", sessionToken: null });
@@ -58,4 +63,36 @@ test("Mesa de Conciliación renderiza cada movimiento pendiente con fecha, cuent
   assert.match(html, /VES/);
   assert.match(html, /-250\.00/);
   assert.match(html, /USD/);
+});
+
+test("usuario sin sesión que intenta abrir /documentos o /pagos es redirigido a inicio de sesión sin exponer datos", () => {
+  for (const path of ["/documentos", "/pagos"]) {
+    const result = resolveRoute({ path, sessionToken: null });
+    assert.equal(result.view, "login");
+    assert.equal(result.redirectTo, "/login");
+    assert.equal(result.movements.length, 0);
+  }
+});
+
+test("vista de documentos fiscales renderiza los 7 campos exactos escapando HTML", () => {
+  const html = renderFiscalDocumentsTable([
+    {
+      document_type: "invoice",
+      number: "FAC-000123",
+      partner_name: "Alfa <script>alert(1)</script>",
+      issue_date: "2026-12-05",
+      total_amount: "2500.50",
+      residual_amount: "1250.25",
+      currency: "VES",
+    },
+  ]);
+
+  assert.match(html, /Factura/);
+  assert.match(html, /FAC-000123/);
+  assert.match(html, /Alfa &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /2026-12-05/);
+  assert.match(html, /2500\.50/);
+  assert.match(html, /1250\.25/);
+  assert.match(html, /VES/);
 });

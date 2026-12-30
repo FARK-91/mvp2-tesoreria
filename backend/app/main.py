@@ -7,9 +7,14 @@ import secrets
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
+from app.erp.mock_adapter import MockErpAdapter
+from app.erp.odoo_v18_adapter import OdooV18Adapter
+from app.erp.port import ErpConnectorPort, ErpUnavailableError
+
 app = FastAPI(title="Avanza Motor — Track B API")
 
 SESSIONS: set[str] = set()
+ERP_CONNECTOR: ErpConnectorPort | None = None
 
 MOVEMENTS_STORE: list[dict] = [
     {
@@ -129,3 +134,72 @@ def list_movements(authorization: str | None = Header(default=None)) -> dict:
     if token not in SESSIONS:
         raise HTTPException(status_code=401, detail="Sesión inválida")
     return {"movements": _load_pending_movements()}
+
+
+def _get_erp_connector() -> ErpConnectorPort:
+    if ERP_CONNECTOR is not None:
+        return ERP_CONNECTOR
+    if os.environ.get("ODOO_URL"):
+        return OdooV18Adapter.from_env()
+    return MockErpAdapter()
+
+
+@app.get("/erp/documents")
+def list_erp_documents(authorization: str | None = Header(default=None)) -> dict:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Sesión requerida")
+    token = authorization.removeprefix("Bearer ").strip()
+    if token not in SESSIONS:
+        raise HTTPException(status_code=401, detail="Sesión inválida")
+    try:
+        docs = _get_erp_connector().list_open_fiscal_documents()
+    except ErpUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="El ERP no está disponible en este momento. Intente nuevamente.",
+        )
+    return {
+        "documents": [
+            {
+                "erp_id": d.erp_id,
+                "document_type": d.document_type,
+                "number": d.number,
+                "partner_name": d.partner_name,
+                "issue_date": d.issue_date.isoformat(),
+                "total_amount": f"{d.total_amount:.2f}",
+                "residual_amount": f"{d.residual_amount:.2f}",
+                "currency": d.currency,
+            }
+            for d in docs
+        ]
+    }
+
+
+@app.get("/erp/payments")
+def list_erp_payments(authorization: str | None = Header(default=None)) -> dict:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Sesión requerida")
+    token = authorization.removeprefix("Bearer ").strip()
+    if token not in SESSIONS:
+        raise HTTPException(status_code=401, detail="Sesión inválida")
+    try:
+        payments = _get_erp_connector().list_pending_payments()
+    except ErpUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="El ERP no está disponible en este momento. Intente nuevamente.",
+        )
+    return {
+        "payments": [
+            {
+                "erp_id": p.erp_id,
+                "payment_date": p.payment_date.isoformat(),
+                "reference": p.reference,
+                "partner_name": p.partner_name,
+                "journal_name": p.journal_name,
+                "amount": f"{p.amount:.2f}",
+                "currency": p.currency,
+            }
+            for p in payments
+        ]
+    }

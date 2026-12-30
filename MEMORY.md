@@ -6,7 +6,7 @@ Registro histórico de decisiones y estado del trabajo.
 
 ## Estado actual
 
-🟢 **Fase:** Track B (MVP 2 — Webapp + Agente de Conciliación Bancaria) · Backlog v1 (15 historias) **aprobado** 2026-12-29 → [backlog/backlog-01.md](backlog/backlog-01.md). [historia/historia-01.md](historia/historia-01.md) **completada** 2026-12-30 ([pruebas/pruebas-01.md](pruebas/pruebas-01.md) 14/14 verde, Gate 0 `treasury-contracts` `v1.0.0` publicado). Siguiente paso: `/code-review` sobre Historia 01 y luego `/story` sobre Historia 02. Fuente: [plan-tesoreria.md](plan-tesoreria.md).
+🟢 **Fase:** Track B (MVP 2 — Webapp + Agente de Conciliación Bancaria) · Backlog v2 (14 historias restantes, Sprint 1 → Cierre) **aprobado** 2026-12-30 → [backlog/backlog-02.md](backlog/backlog-02.md) (continuación de [backlog/backlog-01.md](backlog/backlog-01.md)). [historia/historia-01.md](historia/historia-01.md) **completada y commiteada** (`4dbdf89`, 2026-12-30). [historia/historia-02.md](historia/historia-02.md) **aprobada** 2026-12-30 (consulta de documentos fiscales y pagos abiertos del ERP). Siguiente paso: `/pair` sobre Historia 02 (`pruebas/pruebas-02.md`; pendiente de equipo: confirmar diario de Odoo Staging para #1 y #6). Fuente: [plan-tesoreria.md](plan-tesoreria.md).
 
 ---
 
@@ -120,7 +120,11 @@ Registro histórico de decisiones y estado del trabajo.
 | 2026-12-30 | Registro de Regla de Puertos Puros (Core Protegido) en `AGENTS.md` y `MEMORY.md` | ✅ Hecho |
 | 2026-12-30 | Contrato Gate 0 aprobado por Track A y publicado en `treasury-contracts` tag `v1.0.0` | ✅ Hecho |
 | 2026-12-30 | Historia 01 completada: `pruebas/pruebas-01.md` 14/14 en verde (incluye `VM12` y `VM13` con `seed_banesco.sql`) | ✅ Completada |
+| 2026-12-30 | `/pair` sobre Historia 02: plan de pruebas e implementación en `pruebas/pruebas-02.md` | ✅ Aprobado |
 | 2026-12-30 | Regla de `/code-review` en `code-review/code-review-NN.md` agregada a `AGENTS.md` y `MEMORY.md`; creado `code-review/code-review-01.md` (Fix blockers first) | ✅ Hecho |
 | 2026-12-30 | Actualizado `code-review/code-review-01.md`: 2 blockers resueltos (login vacío y XSS); pendiente conexión real a PostgreSQL en `backend/app/main.py` | 🟡 Fix blockers first |
 | 2026-12-30 | Actualizado `code-review/code-review-01.md`: todos los blockers resueltos (`psycopg` + consultas a PostgreSQL en `main.py`) | ✅ Ready to commit |
+| 2026-12-30 | Commit de Historia 01 en el repositorio (`4dbdf89` — Gate 0 `v1.0.0`, backend PostgreSQL, frontend y artefactos 01) | ✅ Commiteado |
+| 2026-12-30 | Creado y aprobado `backlog/backlog-02.md` (14 historias restantes de MVP 2, Sprint 1 → Cierre) | ✅ Aprobado |
+| 2026-12-30 | `/story` sobre `historia/historia-02.md` (origen: `backlog-02.md` #1): criterios y plan aprobados | ✅ Aprobado |
 
