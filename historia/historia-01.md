@@ -1,14 +1,14 @@
 # Historia 01
 
-**Origen:** [backlog-01](../backlog/backlog-01.md) #1 · **Estado:** ✅ Aprobada (2026-12-30) · **Plan de pruebas:** [pruebas/pruebas-01.md](../pruebas/pruebas-01.md) · **Referencia:** [validacion-gate-0.md](../validacion-gate-0.md)
+**Origen:** [backlog-01](../backlog/backlog-01.md) #1 · **Estado:** ✅ Completada (2026-12-30) · **Plan de pruebas:** [pruebas/pruebas-01.md](../pruebas/pruebas-01.md) · **Referencia:** [validacion-gate-0.md](../validacion-gate-0.md)
 
 ## Story
 Como analista, quiero entrar a la Webapp y ver los movimientos bancarios pendientes de conciliar, para saber qué tengo por cruzar.
 
 ## Acceptance criteria
-- [ ] Dado un analista registrado, cuando ingresa usuario y contraseña válidos, entonces accede a la Mesa de Conciliación; si son inválidos, ve un mensaje de error y no accede.
-- [ ] Dado que existen movimientos bancarios pendientes de conciliar, cuando el analista abre la Mesa de Conciliación, entonces ve cada movimiento con fecha, cuenta, referencia, concepto, monto con su signo (cargo/abono según la convención del contrato) y moneda, con las cifras exactas registradas (al céntimo, sin redondeos).
-- [ ] Dado un usuario sin sesión iniciada, cuando intenta abrir la Mesa de Conciliación, entonces es enviado a la pantalla de inicio de sesión y no ve ningún movimiento.
+- [x] Dado un analista registrado, cuando ingresa usuario y contraseña válidos, entonces accede a la Mesa de Conciliación; si son inválidos, ve un mensaje de error y no accede.
+- [x] Dado que existen movimientos bancarios pendientes de conciliar, cuando el analista abre la Mesa de Conciliación, entonces ve cada movimiento con fecha, cuenta, referencia, concepto, monto con su signo (cargo/abono según la convención del contrato) y moneda, con las cifras exactas registradas (al céntimo, sin redondeos).
+- [x] Dado un usuario sin sesión iniciada, cuando intenta abrir la Mesa de Conciliación, entonces es enviado a la pantalla de inicio de sesión y no ve ningún movimiento.
 
 ## Plan
 - Contrato Gate 0: PR en `treasury-contracts` con `CONTRACT-GATE0.md`, DDL `ingestion_v1.sql`, modelos Pydantic y `compute_dedup_hash()`, incluyendo los 5 elementos obligatorios (`erp_statement_line_id`; `bank_account_number` + `currency`; tabla de documentos `.md` con columna `pgvector` y modelo/dimensión propuestos; `dedup_hash`; `NUMERIC(18,2)` + convención de signos).

@@ -6,11 +6,33 @@ Registro histórico de decisiones y estado del trabajo.
 
 ## Estado actual
 
-🟡 **Fase:** Track B (MVP 2 — Webapp + Agente de Conciliación Bancaria) · Fase 0 / Backlog. Backlog v1 (15 historias) **aprobado** 2026-12-29 → [backlog/backlog-01.md](backlog/backlog-01.md). Contexto y stack en [AGENTS.md](AGENTS.md). [historia/historia-01.md](historia/historia-01.md) **aprobada** 2026-12-30. Siguiente paso: `/pair` sobre la historia 01. Fuente: [plan-tesoreria.md](plan-tesoreria.md).
+🟢 **Fase:** Track B (MVP 2 — Webapp + Agente de Conciliación Bancaria) · Backlog v1 (15 historias) **aprobado** 2026-12-29 → [backlog/backlog-01.md](backlog/backlog-01.md). [historia/historia-01.md](historia/historia-01.md) **completada** 2026-12-30 ([pruebas/pruebas-01.md](pruebas/pruebas-01.md) 14/14 verde, Gate 0 `treasury-contracts` `v1.0.0` publicado). Siguiente paso: `/code-review` sobre Historia 01 y luego `/story` sobre Historia 02. Fuente: [plan-tesoreria.md](plan-tesoreria.md).
 
 ---
 
 ## Registro de decisiones
+
+### 2026-12-30 — Artefactos de `/code-review` en `code-review/`
+
+**Contexto:** El usuario solicita mantener un registro persistente de cada revisión de código asociada a su implementación.
+
+**Decisión:**
+- Cada ejecución de `/code-review` se guarda en `code-review/code-review-NN.md`, donde `NN` corresponde al número de la historia revisada (ej. `code-review-01.md` para Historia 01).
+- Registrado como regla obligatoria en [AGENTS.md](AGENTS.md) → "Artefactos y numeración".
+
+---
+
+### 2026-12-30 — Regla de Puertos Puros (Preparación Core Protegido)
+
+**Contexto:** Reactivación de ambos frentes (Track A y Track B). Los dos MVPs actuales se desplegarán en servidores propios con Docker sin cambios de alcance, cronograma ni backlog. Tras culminarlos, la lógica *core* migrará a una arquitectura protegida contra plagio (Stateless Core API + Edge Ligero, ref. `plan-tesoreria-protegido.md`).
+
+**Decisión:**
+- **Regla obligatoria:** toda la lógica de alto valor (*core*) vive detrás de puertos puros en Python que reciban y devuelvan únicamente modelos Pydantic (sin drivers de BD, sesiones SQL ni clientes ERP).
+- **Track B:** Motor de Scoring (`1:1`, `1:N`, diferencial cambiario) y Orquestador del Agente IA detrás de `ReconciliationCorePort` y `AgentCorePort`; acceso a PostgreSQL/`pgvector` y `OdooV18Adapter` estrictamente fuera.
+- **Verificación en `/code-review`:** ningún archivo en `core_parsing`, `core_reconciliation` o `core_agent` puede importar `psycopg`, `sqlalchemy`, `xmlrpc` ni `playwright`.
+- Registrado en [AGENTS.md](AGENTS.md). Se continúa con Historia #1 y PR `v1.0.0` en `treasury-contracts`.
+
+---
 
 ### 2026-12-30 — Gobernanza del Gate 0 y esquemas de base de datos
 
@@ -94,5 +116,11 @@ Registro histórico de decisiones y estado del trabajo.
 | 2026-12-29 | Regla de artefactos numerados; creados `backlog/backlog-01.md` y `historia/historia-01.md` (pendiente `/story`) | ✅ Hecho |
 | 2026-12-29 | `/story` sobre `historia/historia-01.md`: criterios y plan propuestos | ✅ Aprobado |
 | 2026-12-30 | Historia 01 ajustada con `validacion-gate-0.md`; `AGENTS.md` actualizado (esquemas y control de cambios) | ✅ Aprobado |
-| 2026-12-30 | `/pair` sobre Historia 01: plan de pruebas e implementación propuesto en `pruebas/pruebas-01.md` | 🟡 Pendiente de aprobación |
+| 2026-12-30 | `/pair` sobre Historia 01: plan de pruebas e implementación en `pruebas/pruebas-01.md` | ✅ Aprobado |
+| 2026-12-30 | Registro de Regla de Puertos Puros (Core Protegido) en `AGENTS.md` y `MEMORY.md` | ✅ Hecho |
+| 2026-12-30 | Contrato Gate 0 aprobado por Track A y publicado en `treasury-contracts` tag `v1.0.0` | ✅ Hecho |
+| 2026-12-30 | Historia 01 completada: `pruebas/pruebas-01.md` 14/14 en verde (incluye `VM12` y `VM13` con `seed_banesco.sql`) | ✅ Completada |
+| 2026-12-30 | Regla de `/code-review` en `code-review/code-review-NN.md` agregada a `AGENTS.md` y `MEMORY.md`; creado `code-review/code-review-01.md` (Fix blockers first) | ✅ Hecho |
+| 2026-12-30 | Actualizado `code-review/code-review-01.md`: 2 blockers resueltos (login vacío y XSS); pendiente conexión real a PostgreSQL en `backend/app/main.py` | 🟡 Fix blockers first |
+| 2026-12-30 | Actualizado `code-review/code-review-01.md`: todos los blockers resueltos (`psycopg` + consultas a PostgreSQL en `main.py`) | ✅ Ready to commit |
 
